@@ -1,0 +1,383 @@
+﻿<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>TV Launcher Prototype — TCL 55C7K</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:"Segoe UI",Roboto,system-ui,sans-serif;color:#fff}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;background:#111}
+canvas#bolt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+canvas#sky{position:absolute;inset:0;width:100%;height:100%}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.06));backdrop-filter:blur(28px) saturate(150%);-webkit-backdrop-filter:blur(28px) saturate(150%);border:1.5px solid rgba(255,255,255,.28);box-shadow:0 12px 40px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.4)}
+.f{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,background .25s,border-color .25s;outline:none}
+.f.focus{transform:scale(1.1);border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.55),0 24px 60px rgba(0,0,0,.45);background:linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.14));z-index:5}
+.layout{position:absolute;inset:0;display:none;padding:56px 90px}
+.layout.on{display:block;animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+#logo{position:absolute;left:70px;top:44px;display:flex;align-items:center;gap:16px;z-index:20}
+#logo svg{width:58px;height:58px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))}
+#logo b{font-size:30px;letter-spacing:6px;font-weight:600}
+.top-r{position:absolute;right:90px;top:50px;display:flex;gap:22px;align-items:center;font-size:30px;z-index:20}
+.pill{border-radius:999px;padding:12px 28px;display:inline-flex;align-items:center;gap:12px;font-size:28px}
+.card{border-radius:36px;display:flex;flex-direction:column;justify-content:flex-end;padding:26px;font-size:32px;font-weight:600;position:relative}
+.card .ic{position:absolute;top:22px;left:26px;font-size:64px}
+.card small{display:block;font-size:20px;font-weight:400;opacity:.8;margin-top:4px}
+.hi{font-size:64px;font-weight:300;margin:0 0 26px}
+.row{display:flex;gap:34px}
+.sp{margin-top:40px}
+#A .hi{margin-top:380px}
+#A .big .card{width:380px;height:230px}
+#A .sm .card{width:220px;height:150px;font-size:26px;border-radius:30px}
+#A .sm .card .ic{font-size:44px}
+#B .nav{position:absolute;top:44px;left:50%;transform:translateX(-50%);display:flex;gap:16px;z-index:20}
+#B .hero{width:1500px;height:300px;border-radius:60px;margin:230px auto 0;padding:50px 70px;display:flex;flex-direction:column;justify-content:center;font-size:54px;font-weight:300}
+#B .bar{height:10px;border-radius:5px;background:rgba(255,255,255,.25);margin-top:26px;width:900px}
+#B .bar i{display:block;height:100%;width:62%;background:#fff;border-radius:5px}
+#B .apps{justify-content:center;margin-top:46px}
+#B .apps .pill{height:110px;padding:0 44px;font-size:32px}
+#B .qs{justify-content:center;margin-top:46px}
+#B .qs .pill{font-size:26px}
+#C{padding-left:0}
+#C .side{position:absolute;left:0;top:0;bottom:0;width:130px;border-radius:0 50px 50px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding-top:80px;z-index:10;transition:width .3s}
+#C .side:has(.focus){width:330px;align-items:flex-start;padding-left:30px}
+#C .side .pill{width:70px;height:70px;padding:0;justify-content:flex-start;gap:20px;font-size:30px;overflow:hidden;border-radius:35px;padding-left:18px}
+#C .side:has(.focus) .pill{width:270px}
+#C .side .pill span{opacity:0;white-space:nowrap;font-size:26px}
+#C .side:has(.focus) .pill span{opacity:1}
+#C .main{margin-left:230px;padding-top:380px}
+#C .card{width:340px;height:400px;border-radius:44px}
+#C h2{font-weight:300;font-size:44px;margin:50px 0 20px}
+#C .rec .card{width:480px;height:200px}
+#set,#toast{position:absolute;z-index:50}
+#set{right:60px;top:60px;bottom:60px;width:620px;border-radius:50px;padding:44px;display:none;flex-direction:column;gap:20px;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.1))}
+#set.on{display:flex;animation:in .3s}
+#set h3{font-size:42px;font-weight:300;margin-bottom:10px}
+#set .pill{justify-content:space-between;width:100%;border-radius:28px;font-size:30px}
+.tg{width:70px;height:36px;border-radius:18px;background:rgba(255,255,255,.3);position:relative}
+.tg:after{content:"";position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:.25s}
+.on-t .tg{background:#4ade80}.on-t .tg:after{left:38px}
+#apps{position:absolute;inset:60px 90px;border-radius:50px;padding:44px;display:none;z-index:50;overflow:auto}
+#apps.on{display:block;animation:in .3s}
+#apps h3{font-size:42px;font-weight:300;margin-bottom:24px}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:28px;padding:20px}
+.app{height:210px;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:22px;text-align:center;padding:10px}
+.app img{width:96px;height:96px;border-radius:20px}.app .em{font-size:76px}
+#set{overflow-y:auto;gap:12px!important}#set .pill{padding:8px 24px;font-size:26px}
+#toast{left:50%;bottom:70px;transform:translateX(-50%);padding:20px 50px;border-radius:999px;font-size:32px;opacity:0;transition:.3s}
+#toast.on{opacity:1}
+#hint{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:20px;opacity:.65;z-index:30}
+#hint kbd{background:rgba(255,255,255,.2);border-radius:8px;padding:2px 10px;margin:0 4px}
+</style></head><body>
+<div id="stage">
+<canvas id="sky" width="1280" height="720"></canvas>
+<canvas id="bolt" width="1920" height="1080"></canvas>
+<div id="logo"><svg viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#9bd1ff"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="none" stroke="url(#g)" stroke-width="5"/><path d="M20 38 L32 16 L44 38 Z" fill="url(#g)"/></svg><b>LOGO</b></div>
+<div class="top-r" id="topr"><span id="wx">☁ −3° Stockholm</span><span id="clk">21:32</span><div class="pill glass f" data-act="settings" style="padding:10px 22px">⚙</div></div>
+
+<div id="A" class="layout on">
+ <div class="hi" id="greet">Добрый вечер</div>
+ <div class="row big">
+  <div class="card glass f" data-app="YouTube"><span class="ic">▶️</span>YouTube<small>Продолжить</small></div>
+  <div class="card glass f" data-app="Netflix"><span class="ic">🎬</span>Netflix<small>Новинки</small></div>
+  <div class="card glass f" data-app="Кинопоиск"><span class="ic">🍿</span>Кинопоиск<small>Рекомендации</small></div>
+  <div class="card glass f" data-app="HDMI 1"><span class="ic">🔌</span>HDMI 1<small>PlayStation</small></div>
+ </div>
+ <div class="row sm sp">
+  <div class="card glass f" data-app="Музыка"><span class="ic">🎵</span>Музыка</div>
+  <div class="card glass f" data-app="Игры"><span class="ic">🎮</span>Игры</div>
+  <div class="card glass f" data-app="Файлы"><span class="ic">📁</span>Файлы</div>
+  <div class="card glass f" data-app="Браузер"><span class="ic">🌐</span>Интернет</div>
+  <div class="card glass f" data-app="Все приложения"><span class="ic">🔲</span>Приложения</div>
+  <div class="card glass f" data-act="settings"><span class="ic">⚙️</span>Настройки</div>
+ </div>
+</div>
+
+<div id="B" class="layout">
+ <div class="nav">
+  <div class="pill glass f" data-app="Главная">Главная</div><div class="pill glass f" data-app="Приложения">Приложения</div>
+  <div class="pill glass f" data-app="Входы">Входы</div><div class="pill glass f" data-app="Игры">Игры</div>
+ </div>
+ <div class="hero glass f" data-app="Продолжить просмотр"><div>Продолжить: «Интерстеллар» · 1:12:40</div><div class="bar"><i></i></div></div>
+ <div class="row apps">
+  <div class="pill glass f" data-app="YouTube">▶️ YouTube</div><div class="pill glass f" data-app="Netflix">🎬 Netflix</div>
+  <div class="pill glass f" data-app="Twitch">🟣 Twitch</div><div class="pill glass f" data-app="Spotify">🎵 Spotify</div><div class="pill glass f" data-app="Добавить">＋</div>
+ </div>
+ <div class="row qs">
+  <div class="pill glass f tgl on-t" data-tog="Wi-Fi">Wi-Fi <span class="tg"></span></div>
+  <div class="pill glass f tgl" data-tog="Bluetooth">Bluetooth <span class="tg"></span></div>
+  <div class="pill glass f" data-app="Звук">🔊 Звук</div><div class="pill glass f" data-act="settings">🖥 Экран</div>
+ </div>
+</div>
+
+<div id="C" class="layout">
+ <div class="side glass">
+  <div class="pill glass f" data-app="Главная">⌂<span>Главная</span></div>
+  <div class="pill glass f" data-app="Приложения">▦<span>Приложения</span></div>
+  <div class="pill glass f" data-app="HDMI">⌨<span>HDMI</span></div>
+  <div class="pill glass f" data-app="Музыка">♪<span>Музыка</span></div>
+  <div class="pill glass f" data-act="settings">⚙<span>Настройки</span></div>
+ </div>
+ <div class="main">
+  <div class="row">
+   <div class="card glass f" data-app="YouTube"><span class="ic">▶️</span>YouTube</div>
+   <div class="card glass f" data-app="Netflix"><span class="ic">🎬</span>Netflix</div>
+   <div class="card glass f" data-app="Disney+"><span class="ic">✨</span>Disney+</div>
+   <div class="card glass f" data-app="Spotify"><span class="ic">🎵</span>Spotify</div>
+  </div>
+  <h2>Рекомендации</h2>
+  <div class="row rec">
+   <div class="card glass f" data-app="Фильм дня">Фильм дня</div>
+   <div class="card glass f" data-app="Сериал">Новый сериал</div>
+   <div class="card glass f" data-app="Музыка">Плейлист вечера</div>
+  </div>
+ </div>
+</div>
+
+<div id="apps" class="ovl glass"><h3>Все приложения</h3><div id="grid"></div></div>
+<div id="set" class="ovl glass"><h3>Быстрые настройки</h3>
+ <div class="pill glass f tgl on-t" data-tog="Wi-Fi">Wi-Fi <span class="tg"></span></div>
+ <div class="pill glass f tgl" data-tog="Bluetooth">Bluetooth <span class="tg"></span></div>
+ <div class="pill glass f tgl on-t" data-tog="Живое небо">Живое небо <span class="tg"></span></div>
+ <div class="pill glass f" data-sky="1">Время суток: <b id="skyv">авто</b></div>
+ <div class="pill glass f tgl" data-tog="Реальная погода">Реальная погода <span class="tg"></span></div>
+ <div class="pill glass f" data-wx="1">Погода: <b id="wxv">ясно</b></div>
+ <div class="pill glass f" data-cov="1">Облачность: <b id="covv">средняя</b></div>
+ <div class="pill glass f" data-app="Звук">Звук</div>
+ <div class="pill glass f" data-app="Экран">Экран</div>
+ <div class="pill glass f" data-sys="1">Системные настройки ТВ</div>
+ <div class="pill glass f" data-act="close">Закрыть (Back)</div>
+</div>
+<div id="toast" class="glass"></div>
+<div id="hint"><kbd>←↑→↓</kbd> навигация <kbd>Enter</kbd> OK <kbd>Esc</kbd> Назад <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> макет <kbd>T</kbd> таймлапс <kbd>W</kbd> погода</div>
+</div>
+<script>
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fit);fit();
+const cv=document.getElementById('sky');
+if(window.Android){cv.width=960;cv.height=540}
+const gl=cv.getContext('webgl');
+let manual=null,skyOn=true,lapse=null,cover=.5,ci=1;const covs=[.1,.5,.9],cn=['малая','средняя','пасмурно'];
+function hour(){if(lapse!==null)return lapse;if(manual!==null)return manual;const d=new Date();return d.getHours()+d.getMinutes()/60}
+const bctx=document.getElementById('bolt').getContext('2d');
+let snowV=0,fogV=0,grayV=0,windV=0;const WT=[[0,0,0,0,null,0],[.7,0,0,.8,.95,.4],[1,0,0,1,.95,1],[0,1,0,.35,.9,.2],[0,0,1,.3,.7,0],[0,0,0,.4,.95,.1]];let autoW=false;
+let wxMode=0,rainV=0,bolt=null,nextB=0,ac=null;
+const wxN=['ясно','дождь','гроза','снег','туман','пасмурно'],wxI=['☀','🌧','⛈','❄','🌫','☁'],wxT=['☀ −3° Stockholm','🌧 +2° Stockholm','⛈ +4° Stockholm','❄ −5° Stockholm','🌫 0° Stockholm','☁ −1° Stockholm'];
+function seg(a,b,d,p){if(d<3){p.push(b);return}const m=[(a[0]+b[0])/2+(Math.random()-.5)*d,(a[1]+b[1])/2+(Math.random()-.5)*d*.4];seg(a,m,d/2,p);seg(m,b,d/2,p)}
+function startBolt(t){const x=300+Math.random()*1300,s=[x,-10],e=[x+(Math.random()-.5)*400,500+Math.random()*350];
+ const main=[s];seg(s,e,170,main);const br=[];
+ for(let i=0;i<4+Math.random()*3;i++){const o=main[Math.floor(8+Math.random()*(main.length-12))];if(!o)continue;
+  const p=[o];seg(o,[o[0]+(Math.random()-.5)*420,o[1]+120+Math.random()*220],70,p);br.push(p)}
+ bolt={t0:t,main,br};thunder(.4+Math.random()*1.6)}
+function fp(t){if(t<.07)return 1;if(t<.13)return .15;if(t<.2)return .95;return .8*Math.max(0,1-(t-.2)/.4)}
+function stroke(p,w,c,blur){bctx.beginPath();p.forEach((q,i)=>i?bctx.lineTo(q[0],q[1]):bctx.moveTo(q[0],q[1]));bctx.lineWidth=w;bctx.strokeStyle=c;bctx.shadowBlur=blur;bctx.shadowColor='#8fb0ff';bctx.stroke()}
+function drawBolt(a){bctx.lineJoin='round';bctx.lineCap='round';
+ stroke(bolt.main,16,`rgba(120,150,255,${a*.35})`,50);bolt.br.forEach(p=>stroke(p,8,`rgba(120,150,255,${a*.3})`,30));
+ stroke(bolt.main,5,`rgba(255,255,255,${a})`,20);bolt.br.forEach(p=>stroke(p,2.2,`rgba(235,240,255,${a*.9})`,12));bctx.shadowBlur=0}
+function thunder(dl){if(!ac)return;const n=ac.sampleRate*4,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);let l=0;
+ for(let i=0;i<n;i++){l=(l+(Math.random()*2-1)*.06)/1.02;const t=i/ac.sampleRate;d[i]=l*Math.exp(-t*1.1)*(1+.8*Math.sin(t*13)*Math.exp(-t*.8))*9}
+ const s=ac.createBufferSource();s.buffer=buf;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=220;const g=ac.createGain();g.gain.value=.7;
+ s.connect(f);f.connect(g);g.connect(ac.destination);s.start(ac.currentTime+dl)}
+function setWx(n,q){wxMode=n;nextB=performance.now()/1000+1;document.getElementById('wxv').textContent=wxN[n];document.getElementById('wx').textContent=wxT[n];if(!q)toast('Погода: '+wxN[n])}
+function fetchWx(){fetch('https://api.open-meteo.com/v1/forecast?latitude=59.33&longitude=18.07&current=temperature_2m,weather_code&timezone=auto').then(r=>r.json()).then(j=>{const c=j.current,w=c.weather_code;let m=0;if(w===3)m=5;else if(w===45||w===48)m=4;else if((w>=51&&w<=67)||(w>=80&&w<=82))m=1;else if((w>=71&&w<=77)||w===85||w===86)m=3;else if(w>=95)m=2;setWx(m,true);document.getElementById('wx').textContent=wxI[m]+' '+Math.round(c.temperature_2m)+'° Stockholm';toast('Реальная погода: '+wxN[m])}).catch(()=>toast('Нет данных о погоде'))}
+setInterval(()=>{if(autoW)fetchWx()},900000);
+let U={};
+if(gl){
+ const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+ const fs=`
+precision highp float;
+uniform vec2 uRes;uniform float uT,uH,uCover,uRain,uFlash,uSnow,uFog,uGray,uWind;
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+float stars(vec3 d,float sc,float th,float seed){
+ vec2 sp=d.xy/d.z*sc;vec2 c=floor(sp),g=fract(sp)-.5;float h=hash(c+seed);
+ vec2 o=vec2(hash(c+3.1+seed),hash(c+7.7+seed))-.5;float dd=length(g-o*.6);
+ float tw=.6+.4*sin(uT*(1.5+h*3.)+h*60.);
+ return smoothstep(.11,0.,dd)*step(th,h)*tw*(.4+.6*hash(c+9.));}
+void main(){
+ vec2 uv=gl_FragCoord.xy/uRes;
+ vec3 dir=normalize(vec3((uv.x-.5)*uRes.x/uRes.y*.9,uv.y*.9-.07,1.));
+ float a=(uH-6.)/12.*3.14159265;
+ vec3 sunD=normalize(vec3(-cos(a)*.9,sin(a)*.7-.03,1.));
+ vec3 moonD=normalize(vec3(cos(a)*.9,-sin(a)*.7-.03,1.));
+ float e=sin(a);
+ float day=smoothstep(-.12,.25,e);
+ float twi=exp(-e*e*16.);
+ float nv=1.-smoothstep(-.2,.0,e);
+ vec3 zen=mix(vec3(.004,.008,.03),vec3(.10,.32,.78),day);
+ zen=mix(zen,vec3(.10,.10,.34),twi*.55);
+ vec3 hor=mix(vec3(.03,.05,.11),vec3(.62,.80,.96),day);
+ hor=mix(hor,vec3(1.,.50,.24),twi*.85);
+ float yy=clamp(dir.y,0.,1.);
+ vec3 sky=mix(hor,zen,pow(clamp(yy*1.25,0.,1.),.55));
+ float sd=max(dot(dir,sunD),0.);
+ float md=max(dot(dir,moonD),0.);
+ sky+=vec3(1.,.52,.22)*pow(sd,5.)*twi*1.1*(1.-yy*.6);
+ sky+=vec3(1.,.82,.55)*pow(sd,48.)*(.15+day*.45);
+ sky+=vec3(.35,.45,.8)*pow(md,40.)*.18*nv;
+ vec3 col=sky;
+ // stars + milky way
+ if(nv>0.){
+  vec3 sdv=dir;float r=uH*.0262;float cs=cos(r),sn=sin(r);sdv.xy=mat2(cs,-sn,sn,cs)*sdv.xy;
+  float st=stars(sdv,150.,.965,1.)+.7*stars(sdv,320.,.97,5.)+1.4*stars(sdv,70.,.985,9.);
+  float band=exp(-pow((sdv.x*.55+sdv.y*.85-.5)*3.2,2.));
+  float mw=fbm(sdv.xy*6.+3.)*band;float dust=fbm(sdv.xy*14.)*band;
+  vec3 sc=vec3(.85,.9,1.)*st+vec3(.45,.5,.85)*mw*.55+vec3(.9,.7,.6)*dust*.12*mw;
+  col+=sc*nv*smoothstep(0.,.25,dir.y);
+ }
+ // sun & moon discs
+ float sun=smoothstep(.99935,.9997,sd)*step(-.12,sunD.y)*2.5+pow(sd,300.)*.9;
+ col+=vec3(1.,.93,.78)*sun*(1.-twi*.2);
+ if(moonD.y>-.06){
+  float mdisk=smoothstep(.99915,.9994,md);
+  vec2 mp=(dir.xy-moonD.xy)*70.;float cr=.78+.22*fbm(mp*3.)+.1*noise(mp*9.);
+  float ph=smoothstep(-.02,.04,dot(normalize(dir.xy-moonD.xy+1e-4),vec2(.6,.2))*.0+.05);
+  col=mix(col,vec3(.93,.93,.86)*cr,mdisk*nv);
+ }
+ // clouds
+ float alpha=0.;vec3 cc=vec3(0.);
+ if(dir.y>0.){
+  vec2 cp=vec2(dir.x,dir.z)/(dir.y+.12)*.55+vec2(uT*.012,uT*.004);
+  float thr=.66-uCover*.30;
+  float f1=fbm(cp)+.22*fbm(cp*3.1+uT*.01);
+  vec2 ls=normalize(vec2(sunD.x*(day>.2?1.:-1.),.45))*.07;
+  float f2=fbm(cp+ls)+.22*fbm((cp+ls)*3.1+uT*.01);
+  float dens=smoothstep(thr,thr+.22,f1);
+  float lit=clamp(1.-(f2-f1)*5.5,0.,1.);
+  lit=mix(lit,1.,.15);
+  vec3 litCol=mix(vec3(1.),vec3(1.,.62,.36),twi)*day+vec3(.28,.32,.46)*nv*.7;
+  vec3 shCol=mix(vec3(.50,.56,.68),vec3(.55,.35,.45),twi)*day+vec3(.04,.05,.09)*nv;
+  shCol=mix(shCol,sky*.9,.25);
+  cc=mix(shCol,litCol,lit);
+  cc+=vec3(1.,.42,.2)*pow(sd,3.)*twi*.55*(1.-dens*.3)*dens;
+  cc+=vec3(.9,.95,1.)*pow(md,12.)*nv*.15;
+  float thin=smoothstep(thr-.05,thr+.1,f1);
+  cc+=litCol*pow(sd,20.)*.6*day*(1.-dens*.5);
+  alpha=dens*smoothstep(0.,.2,dir.y)*.96;
+  col=mix(col,cc,alpha);
+ }
+ col*=1.-uGray*.42;
+ col=mix(col,vec3(dot(col,vec3(.33)))*vec3(.82,.9,1.05),uGray*.6);
+ col+=vec3(.62,.7,1.)*uFlash*(.22+alpha*.95)*(.6+.4*fbm(uv*4.+uT*.3));
+ // hills
+ vec3 amb=mix(vec3(.015,.025,.05),vec3(.20,.27,.30),day);
+ amb=mix(amb,vec3(.28,.14,.14),twi*.6);
+ amb=mix(amb,vec3(.78,.83,.92)*(.18+day*.82),uSnow*.85);
+ float h1=.115+fbm(vec2(uv.x*2.6+5.,2.))*.09;
+ float h2=.065+fbm(vec2(uv.x*3.8,9.))*.06;
+ vec3 far=mix(amb,hor,.38);
+ col=mix(col,far,smoothstep(h1+.002,h1-.002,uv.y)*.97);
+ col=mix(col,amb*.55,smoothstep(h2+.002,h2-.002,uv.y));
+ col=mix(col,hor*.4+col*.6,smoothstep(.0,.03,uv.y)*0.0);
+ // lights
+ float city=nv*step(.5,hash(floor(vec2(uv.x*260.,uv.y*260.))))*smoothstep(h2+.002,h2-.02,uv.y)*step(.0,uv.y-.012)*step(.992,hash(floor(vec2(uv.x*260.,uv.y*260.))+4.));
+ col+=vec3(1.,.8,.45)*city*.9;
+ col+=vec3(.2,.22,.32)*uFlash*.5;
+ if(uSnow>.01){float sn=0.;
+  for(int i=0;i<4;i++){float fi=float(i);float sc=16.+fi*13.;
+   vec2 q=vec2(uv.x*uRes.x/uRes.y*sc+sin(uT*.4+fi*2.)*1.5+uT*uWind*2.5,uv.y*sc+uT*(.7+fi*.3));
+   vec2 c=floor(q),f=fract(q)-.5;float hh=hash(c+fi*11.);
+   vec2 o=(vec2(hash(c+2.),hash(c+5.))-.5)*.6;o.x+=sin(uT*1.3+hh*20.)*.15;
+   float r=.09-fi*.012;sn+=smoothstep(r,r*.3,length(f-o))*step(.5,hh)*(1.-fi*.17);}
+  col=mix(col,vec3(.96,.98,1.),clamp(sn,0.,1.)*uSnow*.92);}
+ if(uFog>.01){float fg=fbm(vec2(uv.x*2.5+uT*.02,uv.y*5.))*.55+.45;
+  vec3 fc=mix(vec3(.06,.07,.10),vec3(.74,.77,.80),day);fc=mix(fc,vec3(.9,.7,.55),twi*.35);
+  float amt=uFog*(.5+.45*(1.-uv.y*.7))*fg;col=mix(col,fc,clamp(amt*1.15,0.,.93));}
+ if(uRain>.01){
+  float rv=0.;
+  for(int i=0;i<3;i++){float fi=float(i);float sc=55.+fi*45.;
+   vec2 q=vec2(uv.x*uRes.x/uRes.y*sc+uv.y*sc*(.12+uWind*.5),uv.y*sc*.3+uT*(5.+fi*2.5));
+   vec2 c=floor(q),f=fract(q);float hh=hash(c+fi*17.);
+   float xs=hash(c.yx+fi*5.)*.5+.25;
+   float line=smoothstep(.05+fi*.01,.0,abs(f.x-xs));
+   float on=step(1.-.42*uRain,hh);
+   rv+=line*on*smoothstep(0.,1.,f.y)*(.6-fi*.15);}
+  vec3 rc=mix(vec3(.55,.6,.72),vec3(.85,.9,1.),day*.5+uFlash);
+  col=mix(col,col+rc*.55,clamp(rv,0.,1.)*uRain*.8);
+  col=mix(col,vec3(.42,.47,.56)*(.25+day*.75+uFlash),uRain*.16*(1.-uv.y));
+ }
+ col*=1.-.28*pow(length(uv-.5)*1.25,2.);
+ col=col/(1.+col*.12);
+ col=pow(max(col,0.),vec3(.95));
+ col+=(hash(gl_FragCoord.xy+uT)-.5)/200.;
+ gl_FragColor=vec4(col,1.);
+}
+`;
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+ ['uRes','uT','uH','uCover','uRain','uFlash','uSnow','uFog','uGray','uWind'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+ let T=0,last=performance.now(),cH=hour(),cC=cover;
+ function draw(now){const dt=Math.min((now-last)/1000,.1);last=now;
+  if(skyOn)T+=dt;
+  if(lapse!==null)lapse=(lapse+dt*.4)%24;
+  let target=hour(),diff=((target-cH+36)%24)-12;cH=(cH+diff*Math.min(1,dt*3)+24)%24;
+  if(Math.abs(diff)<.002)cH=target;
+  const tg=WT[wxMode],kk=Math.min(1,dt*1.2);const effC=tg[4]===null?cover:tg[4];cC+=(effC-cC)*Math.min(1,dt*2);
+  rainV+=(tg[0]-rainV)*kk;snowV+=(tg[1]-snowV)*kk;fogV+=(tg[2]-fogV)*kk;grayV+=(tg[3]-grayV)*kk;windV+=(tg[5]-windV)*kk;
+  const nowS=now/1000;
+  if(wxMode===2&&!bolt&&nowS>=nextB){startBolt(nowS);nextB=nowS+2.5+Math.random()*7}
+  let fl=0;bctx.clearRect(0,0,1920,1080);
+  if(bolt){const tt=nowS-bolt.t0;fl=fp(tt);if(tt>.8)bolt=null;else if(tt<.4)drawBolt(fl)}
+  gl.uniform1f(U.uRain,rainV);gl.uniform1f(U.uSnow,snowV);gl.uniform1f(U.uFog,fogV);gl.uniform1f(U.uGray,grayV);gl.uniform1f(U.uWind,windV);gl.uniform1f(U.uFlash,fl);
+  gl.viewport(0,0,cv.width,cv.height);
+  gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform1f(U.uT,T);gl.uniform1f(U.uH,cH);gl.uniform1f(U.uCover,cC);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(draw)}
+ requestAnimationFrame(draw);
+}else{cv.style.background='linear-gradient(#1a3a7a,#9cc8f0)'}
+function tick(){const d=new Date();document.getElementById('clk').textContent=d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+ const h=hour();document.getElementById('greet').textContent=h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер'}
+setInterval(tick,1000);tick();
+let cur=null;
+const vis=()=>{const o=document.querySelector('.ovl.on');return [...document.querySelectorAll('.f')].filter(e=>e.offsetParent!==null&&(!o||o.contains(e)))};
+function setF(e){if(cur)cur.classList.remove('focus');cur=e;if(e){e.classList.add('focus');const o=e.closest('.ovl');if(o&&e.scrollIntoView)e.scrollIntoView({block:'nearest'})}}
+function move(dx,dy){const list=vis();if(!cur||!list.includes(cur)){setF(list[0]);return}
+ const r=cur.getBoundingClientRect(),cx0=r.left+r.width/2,cy0=r.top+r.height/2;let best=null,bs=1e9;
+ list.forEach(e=>{if(e===cur)return;const q=e.getBoundingClientRect(),x=q.left+q.width/2-cx0,y=q.top+q.height/2-cy0;
+  const along=dx?x*dx:y*dy;if(along<=8)return;const perp=Math.abs(dx?y:x);const sc=along+perp*2.2;if(sc<bs){bs=sc;best=e}});
+ if(best)setF(best)}
+let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+const hrs=[null,6,13,19,23];let hi=0;
+function ok(){if(!cur)return;const d=cur.dataset;
+ if(d.act==='settings'){document.getElementById('set').classList.add('on');setF(vis()[0])}
+ else if(d.act==='close')closeSet();
+ else if(d.tog){cur.classList.toggle('on-t');const on=cur.classList.contains('on-t');if(d.tog==='Живое небо')skyOn=on;if(d.tog==='Реальная погода'){autoW=on;if(on)fetchWx()}toast(d.tog+': '+(on?'вкл':'выкл'))}
+ else if(d.sky){hi=(hi+1)%hrs.length;manual=hrs[hi];document.getElementById('skyv').textContent=['авто','утро','день','закат','ночь'][hi]}
+ else if(d.wx){setWx((wxMode+1)%6)}
+ else if(d.cov){ci=(ci+1)%3;cover=covs[ci];document.getElementById('covv').textContent=cn[ci]}
+ else if(d.sys){window.Android?Android.openSetting('all'):toast('Системные настройки откроются на ТВ')}
+ else if(d.pkg){window.Android&&Android.launch(d.pkg)}
+ else if(d.app&&(d.app==='Все приложения'||d.app==='Приложения'))openApps();
+ else if(d.app&&window.Android&&{'Звук':'sound','Экран':'display'}[d.app])Android.openSetting({'Звук':'sound','Экран':'display'}[d.app]);
+ else if(d.app){if(window.Android){if(!Android.launchByName(d.app))toast('Не найдено: '+d.app)}else toast('Запуск: '+d.app)}}
+function closeOverlays(){document.querySelectorAll('.ovl.on').forEach(o=>o.classList.remove('on'));setF(vis()[0])}
+function back(){const o=document.querySelector('.ovl.on');if(o){o.classList.remove('on');setF(vis()[0])}/* on home screen do nothing - launcher */}
+window.tvBack=back;
+window.tvHome=closeOverlays;
+window.tvMenu=function(){document.getElementById('set').classList.add('on');setF(vis()[0])};
+function openApps(){let list=[];try{if(window.Android)list=JSON.parse(Android.getApps())}catch(e){}
+ if(!list.length)list=['YouTube','Netflix','Twitch','Spotify','Файлы','Камера','Браузер','Игры'].map(n=>({l:n,p:'',i:''}));
+ const g=document.getElementById('grid');g.innerHTML='';
+ list.forEach(a=>{const d=document.createElement('div');d.className='app glass f';d.dataset.pkg=a.p;d.dataset.app=a.l;d.innerHTML=(a.i?'<img src="data:image/png;base64,'+a.i+'">':'<span class=em>▣</span>')+'<span></span>';d.lastChild.textContent=a.l;
+  d.addEventListener('mouseenter',()=>setF(d));d.addEventListener('click',()=>{setF(d);ok()});g.appendChild(d)});
+ document.getElementById('apps').classList.add('on');setF(vis()[0])}
+function closeSet(){document.getElementById('set').classList.remove('on');setF(vis()[0])}
+function lay(id){document.querySelectorAll('.layout').forEach(l=>l.classList.toggle('on',l.id===id));document.getElementById('set').classList.remove('on');setTimeout(()=>setF(vis()[0]),50)}
+function ensureFocus(){const list=vis();if(!cur||!list.includes(cur)){setF(list[0])}}
+addEventListener('keydown',e=>{const k=e.key,code=e.keyCode;if(!ac&&window.AudioContext)ac=new AudioContext();
+ if(k==='ArrowRight'||code===22)move(1,0);
+ else if(k==='ArrowLeft'||code===21)move(-1,0);
+ else if(k==='ArrowDown'||code===20)move(0,1);
+ else if(k==='ArrowUp'||code===19)move(0,-1);
+ else if(k==='Enter'||k===' '||k==='Accept'||code===23||code===66)ok();
+ else if(k==='Escape'||k==='Backspace'||k==='BrowserBack'||code===4){back()}
+ else if(k==='ContextMenu'||code===82||k==='SoftLeft'||k==='F1'){window.tvMenu()}
+ else if(k==='w'||k==='W'){setWx((wxMode+1)%6)}
+ else if(k==='t'||k==='T'){lapse=lapse===null?hour():null;toast(lapse===null?'Таймлапс выкл':'Таймлапс: сутки за минуту')}
+ else if(k==='1')lay('A');else if(k==='2')lay('B');else if(k==='3')lay('C');else return;e.preventDefault()});
+setInterval(ensureFocus,800);
+document.querySelectorAll('.f').forEach(e=>{e.addEventListener('mouseenter',()=>setF(e));e.addEventListener('click',()=>{setF(e);ok()})});
+setF(vis()[0]);
+</script></body></html>
