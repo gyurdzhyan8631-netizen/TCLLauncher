@@ -1,153 +1,80 @@
 ﻿<!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><title>TV Launcher Prototype — TCL 55C7K</title>
+<html lang="ru"><head><meta charset="utf-8"><title>TCL Launcher</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#000;overflow:hidden;font-family:"Segoe UI",Roboto,system-ui,sans-serif;color:#fff}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;background:#111}
-canvas#bolt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 canvas#sky{position:absolute;inset:0;width:100%;height:100%}
+canvas#bolt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .glass{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.06));backdrop-filter:blur(28px) saturate(150%);-webkit-backdrop-filter:blur(28px) saturate(150%);border:1.5px solid rgba(255,255,255,.28);box-shadow:0 12px 40px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.4)}
-.f{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,background .25s,border-color .25s;outline:none}
-.f.focus{transform:scale(1.1);border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.55),0 24px 60px rgba(0,0,0,.45);background:linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.14));z-index:5}
-.layout{position:absolute;inset:0;display:none;padding:56px 90px}
-.layout.on{display:block;animation:in .5s ease}
+#logo{position:absolute;left:72px;top:46px;z-index:20;font-size:46px;font-weight:800;letter-spacing:10px;text-shadow:0 6px 24px rgba(0,0,0,.45)}
+#logo span{font-weight:300;letter-spacing:6px;margin-left:10px;font-size:28px;opacity:.85}
+.top-r{position:absolute;right:72px;top:52px;display:flex;gap:26px;align-items:center;font-size:30px;z-index:20;text-shadow:0 4px 16px rgba(0,0,0,.5)}
+#home{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 80px 120px;z-index:10}
+#dockWrap{width:100%;display:flex;justify-content:center;align-items:flex-end}
+#dock{display:flex;align-items:flex-end;justify-content:center;gap:26px;padding:28px 40px;border-radius:46px;max-width:1760px;min-height:210px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.tile{width:150px;min-width:150px;height:170px;border-radius:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 10px;cursor:pointer;position:relative;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,background .28s,border-color .28s,filter .28s;outline:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1.5px solid rgba(255,255,255,.20);box-shadow:0 10px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.25)}
+.tile .icon{width:86px;height:86px;border-radius:24px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(0,0,0,.18);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.tile .icon img{width:86px;height:86px;object-fit:cover;border-radius:24px;display:block}
+.tile .icon svg{width:64px;height:64px;display:block}
+.tile .label{font-size:20px;font-weight:500;opacity:.92;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.tile.focus{transform:translateY(-26px) scale(1.22);z-index:5;border-color:rgba(255,255,255,.95);
+  background:linear-gradient(160deg,rgba(255,255,255,.42),rgba(255,255,255,.14));
+  box-shadow:0 0 0 4px rgba(255,255,255,.55),0 30px 70px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.5);filter:saturate(1.1)}
+.tile.near{transform:translateY(-10px) scale(1.06);opacity:.96}
+.tile.pulse{animation:pulse .32s ease}
+@keyframes pulse{0%{transform:translateY(-26px) scale(1.22)}45%{transform:translateY(-30px) scale(1.30)}100%{transform:translateY(-26px) scale(1.22)}}
+#appName{margin-top:34px;font-size:34px;font-weight:400;letter-spacing:1px;min-height:44px;text-shadow:0 6px 20px rgba(0,0,0,.6);opacity:.95;transition:opacity .2s}
+.ovl{position:absolute;z-index:50;display:none}
+.ovl.on{display:block;animation:in .3s ease}
 @keyframes in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
-#logo{position:absolute;left:70px;top:44px;display:flex;align-items:center;gap:16px;z-index:20}
-#logo svg{width:58px;height:58px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))}
-#logo b{font-size:30px;letter-spacing:6px;font-weight:600}
-.top-r{position:absolute;right:90px;top:50px;display:flex;gap:22px;align-items:center;font-size:30px;z-index:20}
-.pill{border-radius:999px;padding:12px 28px;display:inline-flex;align-items:center;gap:12px;font-size:28px}
-.card{border-radius:36px;display:flex;flex-direction:column;justify-content:flex-end;padding:26px;font-size:32px;font-weight:600;position:relative}
-.card .ic{position:absolute;top:22px;left:26px;font-size:64px}
-.card small{display:block;font-size:20px;font-weight:400;opacity:.8;margin-top:4px}
-.hi{font-size:64px;font-weight:300;margin:0 0 26px}
-.row{display:flex;gap:34px}
-.sp{margin-top:40px}
-#A .hi{margin-top:380px}
-#A .big .card{width:380px;height:230px}
-#A .sm .card{width:220px;height:150px;font-size:26px;border-radius:30px}
-#A .sm .card .ic{font-size:44px}
-#B .nav{position:absolute;top:44px;left:50%;transform:translateX(-50%);display:flex;gap:16px;z-index:20}
-#B .hero{width:1500px;height:300px;border-radius:60px;margin:230px auto 0;padding:50px 70px;display:flex;flex-direction:column;justify-content:center;font-size:54px;font-weight:300}
-#B .bar{height:10px;border-radius:5px;background:rgba(255,255,255,.25);margin-top:26px;width:900px}
-#B .bar i{display:block;height:100%;width:62%;background:#fff;border-radius:5px}
-#B .apps{justify-content:center;margin-top:46px}
-#B .apps .pill{height:110px;padding:0 44px;font-size:32px}
-#B .qs{justify-content:center;margin-top:46px}
-#B .qs .pill{font-size:26px}
-#C{padding-left:0}
-#C .side{position:absolute;left:0;top:0;bottom:0;width:130px;border-radius:0 50px 50px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding-top:80px;z-index:10;transition:width .3s}
-#C .side:has(.focus){width:330px;align-items:flex-start;padding-left:30px}
-#C .side .pill{width:70px;height:70px;padding:0;justify-content:flex-start;gap:20px;font-size:30px;overflow:hidden;border-radius:35px;padding-left:18px}
-#C .side:has(.focus) .pill{width:270px}
-#C .side .pill span{opacity:0;white-space:nowrap;font-size:26px}
-#C .side:has(.focus) .pill span{opacity:1}
-#C .main{margin-left:230px;padding-top:380px}
-#C .card{width:340px;height:400px;border-radius:44px}
-#C h2{font-weight:300;font-size:44px;margin:50px 0 20px}
-#C .rec .card{width:480px;height:200px}
-#set,#toast{position:absolute;z-index:50}
-#set{right:60px;top:60px;bottom:60px;width:620px;border-radius:50px;padding:44px;display:none;flex-direction:column;gap:20px;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.1))}
-#set.on{display:flex;animation:in .3s}
+#apps{inset:70px 110px;border-radius:50px;padding:44px;overflow:auto}
+#apps h3{font-size:42px;font-weight:300;margin-bottom:24px}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:26px;padding:10px}
+.app{height:200px;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:20px;text-align:center;padding:10px;transition:transform .25s,box-shadow .25s,background .25s,border-color .25s;outline:none}
+.app .aicon{width:92px;height:92px;border-radius:22px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(0,0,0,.18)}
+.app .aicon img{width:92px;height:92px;object-fit:cover}.app .em{font-size:72px}
+.app.focus{transform:scale(1.12);border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.55),0 24px 60px rgba(0,0,0,.45);background:linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.14));z-index:5}
+#set{right:70px;top:70px;bottom:70px;width:620px;border-radius:50px;padding:44px;flex-direction:column;gap:14px;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.1));overflow-y:auto}
+#set.on{display:flex}
 #set h3{font-size:42px;font-weight:300;margin-bottom:10px}
-#set .pill{justify-content:space-between;width:100%;border-radius:28px;font-size:30px}
-.tg{width:70px;height:36px;border-radius:18px;background:rgba(255,255,255,.3);position:relative}
+.pill{border-radius:999px;padding:12px 28px;display:inline-flex;align-items:center;gap:12px;font-size:26px;transition:transform .25s,box-shadow .25s,background .25s,border-color .25s;outline:none}
+.pill.focus{transform:scale(1.06);border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.55),0 24px 60px rgba(0,0,0,.45);background:linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.14));z-index:5}
+#set .pill{justify-content:space-between;width:100%;border-radius:28px;font-size:26px;padding:10px 24px}
+.tg{width:70px;height:36px;border-radius:18px;background:rgba(255,255,255,.3);position:relative;flex:0 0 auto}
 .tg:after{content:"";position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:.25s}
 .on-t .tg{background:#4ade80}.on-t .tg:after{left:38px}
-#apps{position:absolute;inset:60px 90px;border-radius:50px;padding:44px;display:none;z-index:50;overflow:auto}
-#apps.on{display:block;animation:in .3s}
-#apps h3{font-size:42px;font-weight:300;margin-bottom:24px}
-#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:28px;padding:20px}
-.app{height:210px;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:22px;text-align:center;padding:10px}
-.app img{width:96px;height:96px;border-radius:20px}.app .em{font-size:76px}
-#set{overflow-y:auto;gap:12px!important}#set .pill{padding:8px 24px;font-size:26px}
-#toast{left:50%;bottom:70px;transform:translateX(-50%);padding:20px 50px;border-radius:999px;font-size:32px;opacity:0;transition:.3s}
+#toast{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);padding:18px 46px;border-radius:999px;font-size:30px;opacity:0;transition:.3s;z-index:60}
 #toast.on{opacity:1}
-#hint{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:20px;opacity:.65;z-index:30}
-#hint kbd{background:rgba(255,255,255,.2);border-radius:8px;padding:2px 10px;margin:0 4px}
 </style></head><body>
 <div id="stage">
-<canvas id="sky" width="1280" height="720"></canvas>
-<canvas id="bolt" width="1920" height="1080"></canvas>
-<div id="logo"><svg viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#9bd1ff"/></linearGradient></defs><circle cx="32" cy="32" r="28" fill="none" stroke="url(#g)" stroke-width="5"/><path d="M20 38 L32 16 L44 38 Z" fill="url(#g)"/></svg><b>LOGO</b></div>
-<div class="top-r" id="topr"><span id="wx">☁ −3° Stockholm</span><span id="clk">21:32</span><div class="pill glass f" data-act="settings" style="padding:10px 22px">⚙</div></div>
+  <canvas id="sky" width="1280" height="720"></canvas>
+  <canvas id="bolt" width="1920" height="1080"></canvas>
+  <div id="logo">TCL</div>
+  <div class="top-r"><span id="wx">☁ −3° Stockholm</span><span id="clk">21:32</span></div>
 
-<div id="A" class="layout on">
- <div class="hi" id="greet">Добрый вечер</div>
- <div class="row big">
-  <div class="card glass f" data-app="YouTube"><span class="ic">▶️</span>YouTube<small>Продолжить</small></div>
-  <div class="card glass f" data-app="Netflix"><span class="ic">🎬</span>Netflix<small>Новинки</small></div>
-  <div class="card glass f" data-app="Кинопоиск"><span class="ic">🍿</span>Кинопоиск<small>Рекомендации</small></div>
-  <div class="card glass f" data-app="HDMI 1"><span class="ic">🔌</span>HDMI 1<small>PlayStation</small></div>
- </div>
- <div class="row sm sp">
-  <div class="card glass f" data-app="Музыка"><span class="ic">🎵</span>Музыка</div>
-  <div class="card glass f" data-app="Игры"><span class="ic">🎮</span>Игры</div>
-  <div class="card glass f" data-app="Файлы"><span class="ic">📁</span>Файлы</div>
-  <div class="card glass f" data-app="Браузер"><span class="ic">🌐</span>Интернет</div>
-  <div class="card glass f" data-app="Все приложения"><span class="ic">🔲</span>Приложения</div>
-  <div class="card glass f" data-act="settings"><span class="ic">⚙️</span>Настройки</div>
- </div>
-</div>
-
-<div id="B" class="layout">
- <div class="nav">
-  <div class="pill glass f" data-app="Главная">Главная</div><div class="pill glass f" data-app="Приложения">Приложения</div>
-  <div class="pill glass f" data-app="Входы">Входы</div><div class="pill glass f" data-app="Игры">Игры</div>
- </div>
- <div class="hero glass f" data-app="Продолжить просмотр"><div>Продолжить: «Интерстеллар» · 1:12:40</div><div class="bar"><i></i></div></div>
- <div class="row apps">
-  <div class="pill glass f" data-app="YouTube">▶️ YouTube</div><div class="pill glass f" data-app="Netflix">🎬 Netflix</div>
-  <div class="pill glass f" data-app="Twitch">🟣 Twitch</div><div class="pill glass f" data-app="Spotify">🎵 Spotify</div><div class="pill glass f" data-app="Добавить">＋</div>
- </div>
- <div class="row qs">
-  <div class="pill glass f tgl on-t" data-tog="Wi-Fi">Wi-Fi <span class="tg"></span></div>
-  <div class="pill glass f tgl" data-tog="Bluetooth">Bluetooth <span class="tg"></span></div>
-  <div class="pill glass f" data-app="Звук">🔊 Звук</div><div class="pill glass f" data-act="settings">🖥 Экран</div>
- </div>
-</div>
-
-<div id="C" class="layout">
- <div class="side glass">
-  <div class="pill glass f" data-app="Главная">⌂<span>Главная</span></div>
-  <div class="pill glass f" data-app="Приложения">▦<span>Приложения</span></div>
-  <div class="pill glass f" data-app="HDMI">⌨<span>HDMI</span></div>
-  <div class="pill glass f" data-app="Музыка">♪<span>Музыка</span></div>
-  <div class="pill glass f" data-act="settings">⚙<span>Настройки</span></div>
- </div>
- <div class="main">
-  <div class="row">
-   <div class="card glass f" data-app="YouTube"><span class="ic">▶️</span>YouTube</div>
-   <div class="card glass f" data-app="Netflix"><span class="ic">🎬</span>Netflix</div>
-   <div class="card glass f" data-app="Disney+"><span class="ic">✨</span>Disney+</div>
-   <div class="card glass f" data-app="Spotify"><span class="ic">🎵</span>Spotify</div>
+  <div id="home">
+    <div id="dockWrap"><div id="dock" class="glass"></div></div>
+    <div id="appName"></div>
   </div>
-  <h2>Рекомендации</h2>
-  <div class="row rec">
-   <div class="card glass f" data-app="Фильм дня">Фильм дня</div>
-   <div class="card glass f" data-app="Сериал">Новый сериал</div>
-   <div class="card glass f" data-app="Музыка">Плейлист вечера</div>
-  </div>
- </div>
-</div>
 
-<div id="apps" class="ovl glass"><h3>Все приложения</h3><div id="grid"></div></div>
-<div id="set" class="ovl glass"><h3>Быстрые настройки</h3>
- <div class="pill glass f tgl on-t" data-tog="Wi-Fi">Wi-Fi <span class="tg"></span></div>
- <div class="pill glass f tgl" data-tog="Bluetooth">Bluetooth <span class="tg"></span></div>
- <div class="pill glass f tgl on-t" data-tog="Живое небо">Живое небо <span class="tg"></span></div>
- <div class="pill glass f" data-sky="1">Время суток: <b id="skyv">авто</b></div>
- <div class="pill glass f tgl" data-tog="Реальная погода">Реальная погода <span class="tg"></span></div>
- <div class="pill glass f" data-wx="1">Погода: <b id="wxv">ясно</b></div>
- <div class="pill glass f" data-cov="1">Облачность: <b id="covv">средняя</b></div>
- <div class="pill glass f" data-app="Звук">Звук</div>
- <div class="pill glass f" data-app="Экран">Экран</div>
- <div class="pill glass f" data-sys="1">Системные настройки ТВ</div>
- <div class="pill glass f" data-act="close">Закрыть (Back)</div>
-</div>
-<div id="toast" class="glass"></div>
-<div id="hint"><kbd>←↑→↓</kbd> навигация <kbd>Enter</kbd> OK <kbd>Esc</kbd> Назад <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> макет <kbd>T</kbd> таймлапс <kbd>W</kbd> погода</div>
+  <div id="apps" class="ovl glass"><h3>Все приложения</h3><div id="grid"></div></div>
+  <div id="set" class="ovl glass"><h3>Быстрые настройки</h3>
+    <div class="pill glass f tgl on-t" data-tog="Wi-Fi">Wi-Fi <span class="tg"></span></div>
+    <div class="pill glass f tgl" data-tog="Bluetooth">Bluetooth <span class="tg"></span></div>
+    <div class="pill glass f tgl on-t" data-tog="Живое небо">Живое небо <span class="tg"></span></div>
+    <div class="pill glass f" data-sky="1">Время суток: <b id="skyv">авто</b></div>
+    <div class="pill glass f tgl" data-tog="Реальная погода">Реальная погода <span class="tg"></span></div>
+    <div class="pill glass f" data-wx="1">Погода: <b id="wxv">ясно</b></div>
+    <div class="pill glass f" data-cov="1">Облачность: <b id="covv">средняя</b></div>
+    <div class="pill glass f" data-sys="1">Системные настройки ТВ</div>
+    <div class="pill glass f" data-act="close">Закрыть (Back)</div>
+  </div>
+  <div id="toast" class="glass"></div>
+
 </div>
 <script>
 const stage=document.getElementById('stage');
@@ -217,7 +144,6 @@ void main(){
  sky+=vec3(1.,.82,.55)*pow(sd,48.)*(.15+day*.45);
  sky+=vec3(.35,.45,.8)*pow(md,40.)*.18*nv;
  vec3 col=sky;
- // stars + milky way
  if(nv>0.){
   vec3 sdv=dir;float r=uH*.0262;float cs=cos(r),sn=sin(r);sdv.xy=mat2(cs,-sn,sn,cs)*sdv.xy;
   float st=stars(sdv,150.,.965,1.)+.7*stars(sdv,320.,.97,5.)+1.4*stars(sdv,70.,.985,9.);
@@ -226,16 +152,13 @@ void main(){
   vec3 sc=vec3(.85,.9,1.)*st+vec3(.45,.5,.85)*mw*.55+vec3(.9,.7,.6)*dust*.12*mw;
   col+=sc*nv*smoothstep(0.,.25,dir.y);
  }
- // sun & moon discs
  float sun=smoothstep(.99935,.9997,sd)*step(-.12,sunD.y)*2.5+pow(sd,300.)*.9;
  col+=vec3(1.,.93,.78)*sun*(1.-twi*.2);
  if(moonD.y>-.06){
   float mdisk=smoothstep(.99915,.9994,md);
   vec2 mp=(dir.xy-moonD.xy)*70.;float cr=.78+.22*fbm(mp*3.)+.1*noise(mp*9.);
-  float ph=smoothstep(-.02,.04,dot(normalize(dir.xy-moonD.xy+1e-4),vec2(.6,.2))*.0+.05);
   col=mix(col,vec3(.93,.93,.86)*cr,mdisk*nv);
  }
- // clouds
  float alpha=0.;vec3 cc=vec3(0.);
  if(dir.y>0.){
   vec2 cp=vec2(dir.x,dir.z)/(dir.y+.12)*.55+vec2(uT*.012,uT*.004);
@@ -244,15 +167,13 @@ void main(){
   vec2 ls=normalize(vec2(sunD.x*(day>.2?1.:-1.),.45))*.07;
   float f2=fbm(cp+ls)+.22*fbm((cp+ls)*3.1+uT*.01);
   float dens=smoothstep(thr,thr+.22,f1);
-  float lit=clamp(1.-(f2-f1)*5.5,0.,1.);
-  lit=mix(lit,1.,.15);
+  float lit=clamp(1.-(f2-f1)*5.5,0.,1.); lit=mix(lit,1.,.15);
   vec3 litCol=mix(vec3(1.),vec3(1.,.62,.36),twi)*day+vec3(.28,.32,.46)*nv*.7;
   vec3 shCol=mix(vec3(.50,.56,.68),vec3(.55,.35,.45),twi)*day+vec3(.04,.05,.09)*nv;
   shCol=mix(shCol,sky*.9,.25);
   cc=mix(shCol,litCol,lit);
   cc+=vec3(1.,.42,.2)*pow(sd,3.)*twi*.55*(1.-dens*.3)*dens;
   cc+=vec3(.9,.95,1.)*pow(md,12.)*nv*.15;
-  float thin=smoothstep(thr-.05,thr+.1,f1);
   cc+=litCol*pow(sd,20.)*.6*day*(1.-dens*.5);
   alpha=dens*smoothstep(0.,.2,dir.y)*.96;
   col=mix(col,cc,alpha);
@@ -260,7 +181,6 @@ void main(){
  col*=1.-uGray*.42;
  col=mix(col,vec3(dot(col,vec3(.33)))*vec3(.82,.9,1.05),uGray*.6);
  col+=vec3(.62,.7,1.)*uFlash*(.22+alpha*.95)*(.6+.4*fbm(uv*4.+uT*.3));
- // hills
  vec3 amb=mix(vec3(.015,.025,.05),vec3(.20,.27,.30),day);
  amb=mix(amb,vec3(.28,.14,.14),twi*.6);
  amb=mix(amb,vec3(.78,.83,.92)*(.18+day*.82),uSnow*.85);
@@ -269,8 +189,6 @@ void main(){
  vec3 far=mix(amb,hor,.38);
  col=mix(col,far,smoothstep(h1+.002,h1-.002,uv.y)*.97);
  col=mix(col,amb*.55,smoothstep(h2+.002,h2-.002,uv.y));
- col=mix(col,hor*.4+col*.6,smoothstep(.0,.03,uv.y)*0.0);
- // lights
  float city=nv*step(.5,hash(floor(vec2(uv.x*260.,uv.y*260.))))*smoothstep(h2+.002,h2-.02,uv.y)*step(.0,uv.y-.012)*step(.992,hash(floor(vec2(uv.x*260.,uv.y*260.))+4.));
  col+=vec3(1.,.8,.45)*city*.9;
  col+=vec3(.2,.22,.32)*uFlash*.5;
@@ -302,8 +220,7 @@ void main(){
  col=pow(max(col,0.),vec3(.95));
  col+=(hash(gl_FragCoord.xy+uT)-.5)/200.;
  gl_FragColor=vec4(col,1.);
-}
-`;
+}`;
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
@@ -327,57 +244,233 @@ void main(){
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(draw)}
  requestAnimationFrame(draw);
 }else{cv.style.background='linear-gradient(#1a3a7a,#9cc8f0)'}
-function tick(){const d=new Date();document.getElementById('clk').textContent=d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
- const h=hour();document.getElementById('greet').textContent=h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер'}
+function tick(){const d=new Date();document.getElementById('clk').textContent=d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});} 
 setInterval(tick,1000);tick();
+/* ---------- icons (inline SVG, web-sourced simple brand marks) ---------- */
+const ICONS={
+ youtube:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="16" width="52" height="32" rx="10" fill="#FF0000"/><polygon points="27,24 42,32 27,40" fill="#fff"/></svg>`,
+ netflix:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#111"/><path d="M23 14h7v36l-7-2z" fill="#B20710"/><path d="M34 14h7v36l-7-2z" fill="#E50914"/><path d="M23 14h7l11 36h-7z" fill="#E50914"/></svg>`,
+ spotify:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="28" fill="#1DB954"/><path d="M18 24c9-2 20-1 28 4M20 33c7-2 16-1 22 3M22 41c5-1 12-1 17 2" fill="none" stroke="#191414" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+ twitch:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#9146FF"/><path d="M18 16h30v20l-8 8h-8l-6 6v-6h-8z" fill="#fff"/><path d="M36 24h4v10h-4zM28 24h4v10h-4z" fill="#9146FF"/></svg>`,
+ disney:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b4fd6"/><stop offset="1" stop-color="#061a5c"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#dg)"/><path d="M10 40c10-14 34-18 44-10" fill="none" stroke="#7fd7ff" stroke-width="2.5" stroke-linecap="round"/><text x="32" y="39" font-size="13" font-family="Georgia,serif" fill="#fff" text-anchor="middle">Disney+</text></svg>`,
+ prime:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#1aa7e1"/><text x="32" y="34" font-size="13" font-family="Arial Black,Arial,sans-serif" fill="#fff" text-anchor="middle">prime</text><path d="M18 42c8 5 20 5 28 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M43 44l4-1-1 4" fill="#fff"/></svg>`,
+ plex:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#1f1f1f"/><path d="M20 14h10l14 18-14 18H20l14-18z" fill="#E5A00D"/></svg>`,
+ vk:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#0077FF"/><path d="M14 24h6c1 9 5 13 6 13s1-9 1-13h6v8c2 0 5-4 6-8h6c-1 4-4 8-7 11 3 2 6 7 8 11h-7c-2-4-4-7-6-7v7h-7c-10 0-15-9-16-22z" fill="#fff"/></svg>`,
+ yandex:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#FC3F1D"/><path d="M24 18h6l10 28h-6l-2-6h-10l-2 6h-6z" fill="#fff"/><path d="M27 22l-4 13h8z" fill="#FC3F1D"/></svg>`,
+ settings:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#607D8B"/><g fill="#fff"><circle cx="32" cy="32" r="7"/><rect x="29" y="12" width="6" height="10" rx="2"/><rect x="29" y="42" width="6" height="10" rx="2"/><rect x="12" y="29" width="10" height="6" rx="2"/><rect x="42" y="29" width="10" height="6" rx="2"/><rect x="18" y="18" width="6" height="10" rx="2" transform="rotate(-45 21 23)"/><rect x="40" y="36" width="6" height="10" rx="2" transform="rotate(-45 43 41)"/><rect x="40" y="18" width="6" height="10" rx="2" transform="rotate(45 43 23)"/><rect x="18" y="36" width="6" height="10" rx="2" transform="rotate(45 21 41)"/></g></svg>`,
+ files:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#FFB300"/><path d="M12 22h14l4 4h22v22a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="#FFD54F"/><rect x="12" y="28" width="40" height="24" rx="4" fill="#FFCA28"/></svg>`,
+ browser:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4FC3F7"/><stop offset="1" stop-color="#1565C0"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#bg)"/><circle cx="32" cy="32" r="16" fill="none" stroke="#fff" stroke-width="2.5"/><ellipse cx="32" cy="32" rx="7" ry="16" fill="none" stroke="#fff" stroke-width="2"/><path d="M16 32h32M32 16v32" stroke="#fff" stroke-width="2"/></svg>`,
+ music:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#E91E63"/><path d="M40 16v24a6 6 0 1 1-4-5.7V24l-14 3v17a6 6 0 1 1-4-5.7V22z" fill="#fff"/></svg>`,
+ hdmi:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#37474F"/><path d="M16 26h32l-4 10H20z" fill="#CFD8DC"/><rect x="26" y="36" width="12" height="8" rx="2" fill="#90A4AE"/></svg>`,
+ playstore:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#f5f5f5"/><path d="M18 14l18 18-18 18z" fill="#34A853"/><path d="M18 14l18 18 8-8-20-12c-2-1-4-1-6 2z" fill="#00C853"/><path d="M36 32l8 8-20 12c-2 1-4 1-6-2z" fill="#4285F4"/><path d="M44 24l6 4c2 2 2 6 0 8l-6 4-8-8z" fill="#FBBC04"/></svg>`,
+ apps:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#455A64"/><g fill="#fff"><rect x="14" y="14" width="10" height="10" rx="3"/><rect x="27" y="14" width="10" height="10" rx="3"/><rect x="40" y="14" width="10" height="10" rx="3"/><rect x="14" y="27" width="10" height="10" rx="3"/><rect x="27" y="27" width="10" height="10" rx="3"/><rect x="40" y="27" width="10" height="10" rx="3"/><rect x="14" y="40" width="10" height="10" rx="3"/><rect x="27" y="40" width="10" height="10" rx="3"/><rect x="40" y="40" width="10" height="10" rx="3"/></g></svg>`,
+ default:`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#78909C"/><stop offset="1" stop-color="#455A64"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#dg2)"/><rect x="18" y="18" width="28" height="28" rx="8" fill="rgba(255,255,255,.25)"/><circle cx="32" cy="30" r="6" fill="#fff" opacity=".9"/><rect x="24" y="38" width="16" height="4" rx="2" fill="#fff" opacity=".9"/></svg>`
+};
+function iconFor(name,pkg){
+  const s=((name||'')+' '+(pkg||'')).toLowerCase();
+  if(s.includes('youtube')) return ICONS.youtube;
+  if(s.includes('netflix')) return ICONS.netflix;
+  if(s.includes('spotify')) return ICONS.spotify;
+  if(s.includes('twitch')) return ICONS.twitch;
+  if(s.includes('disney')) return ICONS.disney;
+  if(s.includes('prime')||s.includes('amazon video')) return ICONS.prime;
+  if(s.includes('plex')) return ICONS.plex;
+  if(s.includes('vk')||s.includes('вконт')) return ICONS.vk;
+  if(s.includes('yandex')||s.includes('яндекс')||s.includes('kinopoisk')||s.includes('кинопо')) return ICONS.yandex;
+  if(s.includes('setting')||s.includes('настрой')) return ICONS.settings;
+  if(s.includes('file')||s.includes('файл')||s.includes('x-plore')||s.includes('manager')) return ICONS.files;
+  if(s.includes('chrome')||s.includes('browser')||s.includes('брауз')||s.includes('internet')||s.includes('web')) return ICONS.browser;
+  if(s.includes('music')||s.includes('музык')||s.includes('deezer')||s.includes('yandex.music')) return ICONS.music;
+  if(s.includes('hdmi')||s.includes('input')||s.includes('source')) return ICONS.hdmi;
+  if(s.includes('play store')||s.includes('playstore')||s.includes('vending')) return ICONS.playstore;
+ if(s.includes('kodi')||s.includes('xbmc')) return <svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#17B2E7\"/><path d=\"M32 14l6 6-6 6-6-6zm12 12l6 6-6 6-6-6zM20 26l6 6-6 6-6-6zm12 12l6 6-6 6-6-6z\" fill=\"#fff\"/></svg>;
+ if(s.includes('vlc')) return <svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FF8800\"/><path d=\"M26 14h12l10 30H16z\" fill=\"#fff\"/><path d=\"M22 32h20l4 12H18z\" fill=\"#FFCC80\"/><rect x=\"16\" y=\"44\" width=\"32\" height=\"6\" rx=\"3\" fill=\"#fff\"/></svg>;
+ if(s.includes('chrome')) return <svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"32\" cy=\"32\" r=\"28\" fill=\"#4CAF50\"/><circle cx=\"32\" cy=\"32\" r=\"12\" fill=\"#fff\"/><circle cx=\"32\" cy=\"32\" r=\"9\" fill=\"#2196F3\"/><path d=\"M32 20h24A28 28 0 0 0 12 18z\" fill=\"#EA4335\"/><path d=\"M12 18a28 28 0 0 0 14 38l10-16z\" fill=\"#34A853\"/><path d=\"M26 40a28 28 0 0 0 30 2L42 20z\" fill=\"#FBBC05\"/></svg>;
+ if(s.includes('telegram')) return <svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"32\" cy=\"32\" r=\"28\" fill=\"#29B6F6\"/><path d=\"M44 20L16 31l9 3 3 9 5-6 8 6z\" fill=\"#fff\"/></svg>;
+ if(s.includes('ivi')) return <svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#F30745\"/><circle cx=\"24\" cy=\"32\" r=\"5\" fill=\"#fff\"/><circle cx=\"40\" cy=\"32\" r=\"5\" fill=\"#fff\"/></svg>;
+ if(s.includes('okko')) return <svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#1A0F3A\"/><text x=\"32\" y=\"38\" font-size=\"18\" font-family="Arial Black,Arial,sans-serif" fill="#B388FF" text-anchor="middle">okko</text></svg>;
+ if(s.includes('megogo')) return <svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#22C3B1\"/><text x=\"32\" y=\"37" font-size="11" font-family="Arial Black,Arial,sans-serif" fill="#fff" text-anchor="middle">MEGOGO</text></svg>;
+ if(s.includes('media station')||s.includes('mediastation')||s.includes('xmediaget')||s.includes('media')) return <svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#5C6BC0\"/><polygon points=\"26,22 44,32 26,42\" fill=\"#fff\"/><rect x=\"18\" y="20" width="4" height="24" rx="2" fill="#fff" opacity=".8"/></svg>;
+ if(s.includes('launcher')||s.includes('home')) return ICONS.apps;
+  if(s.includes('apps')||s.includes('прилож')) return ICONS.apps;
+  return ICONS.default;
+}
+/* ---------- dock / carousel ---------- */
+let appsList=[];
+let focusIndex=0;
+const VISIBLE=9; // odd
+function getAppsFromAndroid(){
+  let list=[];
+  try{ if(window.Android) list=JSON.parse(Android.getApps()||'[]'); }catch(e){}
+  // normalize
+  list = (list||[]).map(a=>({name:a.l||a.name||a.label||'App', pkg:a.p||a.pkg||a.package||'', icon:a.i||a.icon||''}));
+  // dedupe by pkg
+  const seen=new Set();
+  list=list.filter(a=>{const k=a.pkg||a.name; if(seen.has(k)) return false; seen.add(k); return true;});
+  // move settings to end, keep useful ones
+  return list;
+}
+const FALLBACK=[
+  {name:'YouTube',pkg:'com.google.android.youtube.tv'},
+  {name:'Netflix',pkg:'com.netflix.ninja'},
+  {name:'Spotify',pkg:'com.spotify.tv.android'},
+  {name:'Twitch',pkg:'tv.twitch.android.app'},
+  {name:'Disney+',pkg:'com.disney.disneyplus'},
+  {name:'Prime Video',pkg:'com.amazon.amazonvideo.livingroom'},
+  {name:'Play Store',pkg:'com.android.vending'},
+  {name:'Файлы',pkg:'files'},
+  {name:'Настройки',pkg:'settings'}
+];
+function buildDock(){
+  appsList=getAppsFromAndroid();
+  if(!appsList.length) appsList=FALLBACK.slice();
+  // add virtual "All apps" and "Settings" if missing
+  const hasAll = appsList.some(a=>/apps|прилож/i.test(a.name));
+  const hasSet = appsList.some(a=>/settings|настрой/i.test(a.name)||a.pkg==='settings');
+  if(!hasAll) appsList.push({name:'Все приложения',pkg:'__all__',icon:''});
+  if(!hasSet) appsList.push({name:'Настройки',pkg:'__settings__',icon:''});
+  focusIndex=0;
+  renderDock(true);
+}
+function renderDock(pulse){
+  const dock=document.getElementById('dock');
+  dock.innerHTML='';
+  const total=appsList.length;
+  const vis=Math.min(VISIBLE,total);
+  const half=Math.floor(vis/2);
+  for(let off=-half; off<=half; off++){
+    let idx = (focusIndex + off + total*10) % total;
+    const a = appsList[idx];
+    const el=document.createElement('div');
+    el.className='tile f'+(off===0?' focus':'')+(Math.abs(off)===1?' near':'');
+    el.dataset.index=idx;
+    const iconWrap=document.createElement('div'); iconWrap.className='icon';
+    if(a.icon){
+      const img=document.createElement('img'); img.src='data:image/png;base64,'+a.icon; img.alt=''; iconWrap.appendChild(img);
+    } else {
+      iconWrap.innerHTML = iconFor(a.name,a.pkg);
+    }
+    const lab=document.createElement('div'); lab.className='label'; lab.textContent=a.name;
+    el.appendChild(iconWrap); el.appendChild(lab);
+    const scale = off===0?1 : (Math.abs(off)===1?0.92:0.84);
+    const op = off===0?1 : (Math.abs(off)===1?0.82:0.62);
+    const ty = off===0?0 : (Math.abs(off)===1?10:20);
+    if(off!==0){ el.style.transform=`translateY(${ty}px) scale(${scale})`; el.style.opacity=op; }
+    if(off===0 && pulse){ el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
+    el.addEventListener('mouseenter',()=>{focusIndex=idx; renderDock(true);});
+    el.addEventListener('click',()=>{focusIndex=idx; renderDock(false); launchCurrent();});
+    dock.appendChild(el);
+  }
+  document.getElementById('appName').textContent = appsList[focusIndex] ? appsList[focusIndex].name : '';
+  // keep logical focus on center tile
+  setF(dock.querySelector('.tile.focus'));
+}
+function moveDock(dir){
+  if(!appsList.length) return;
+  const total=appsList.length;
+  focusIndex=(focusIndex+dir+total*10)%total;
+  renderDock(true);
+}
+function launchCurrent(){
+  const a=appsList[focusIndex]; if(!a) return;
+  if(a.pkg==='__all__'){ openApps(); return; }
+  if(a.pkg==='__settings__'){ if(window.Android) Android.openSetting('all'); else openSettings(); return; }
+  if(a.pkg==='settings'){ if(window.Android) Android.openSetting('all'); else openSettings(); return; }
+  if(window.Android){
+    let ok=false;
+    if(a.pkg) ok = Android.launch(a.pkg);
+    if(!ok) ok = Android.launchByName(a.name);
+    if(!ok) toast('Не удалось открыть: '+a.name);
+  } else {
+    toast('Запуск: '+a.name);
+  }
+}
+/* ---------- overlays / settings / app grid ---------- */
 let cur=null;
-const vis=()=>{const o=document.querySelector('.ovl.on');return [...document.querySelectorAll('.f')].filter(e=>e.offsetParent!==null&&(!o||o.contains(e)))};
-function setF(e){if(cur)cur.classList.remove('focus');cur=e;if(e){e.classList.add('focus');const o=e.closest('.ovl');if(o&&e.scrollIntoView)e.scrollIntoView({block:'nearest'})}}
-function move(dx,dy){const list=vis();if(!cur||!list.includes(cur)){setF(list[0]);return}
- const r=cur.getBoundingClientRect(),cx0=r.left+r.width/2,cy0=r.top+r.height/2;let best=null,bs=1e9;
- list.forEach(e=>{if(e===cur)return;const q=e.getBoundingClientRect(),x=q.left+q.width/2-cx0,y=q.top+q.height/2-cy0;
-  const along=dx?x*dx:y*dy;if(along<=8)return;const perp=Math.abs(dx?y:x);const sc=along+perp*2.2;if(sc<bs){bs=sc;best=e}});
- if(best)setF(best)}
+const vis=()=>{const o=document.querySelector('.ovl.on'); if(o) return [...o.querySelectorAll('.f')].filter(e=>e.offsetParent!==null); return [...document.querySelectorAll('#dock .tile.f')].filter(e=>e.offsetParent!==null);}
+function setF(e){if(cur)cur.classList.remove('focus');cur=e;if(e){e.classList.add('focus');const o=e.closest('.ovl');if(o&&e.scrollIntoView)e.scrollIntoView({block:'nearest',inline:'nearest'})}}
+function ensureFocus(){const list=vis(); if(!cur||!list.includes(cur)){ if(list.length) setF(list[Math.floor(list.length/2)]||list[0]); }}
+
+function moveGrid(dx,dy){
+  const list=vis(); if(!cur||!list.includes(cur)){setF(list[0]);return}
+  const r=cur.getBoundingClientRect(),cx0=r.left+r.width/2,cy0=r.top+r.height/2;let best=null,bs=1e9;
+  list.forEach(e=>{if(e===cur)return;const q=e.getBoundingClientRect(),x=q.left+q.width/2-cx0,y=q.top+q.height/2-cy0; const along=dx?x*dx:y*dy; if(along<=8)return; const perp=Math.abs(dx?y:x); const sc=along+perp*2.2; if(sc<bs){bs=sc;best=e}});
+  if(best)setF(best);
+}
+function move(dx,dy){
+  const o=document.querySelector('.ovl.on');
+  if(o){ moveGrid(dx,dy); return; }
+  if(dx) moveDock(dx);
+  // up on dock opens settings? no, keep simple. down does nothing.
+}
+
 let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 const hrs=[null,6,13,19,23];let hi=0;
-function ok(){if(!cur)return;const d=cur.dataset;
- if(d.act==='settings'){document.getElementById('set').classList.add('on');setF(vis()[0])}
- else if(d.act==='close')closeSet();
- else if(d.tog){cur.classList.toggle('on-t');const on=cur.classList.contains('on-t');if(d.tog==='Живое небо')skyOn=on;if(d.tog==='Реальная погода'){autoW=on;if(on)fetchWx()}toast(d.tog+': '+(on?'вкл':'выкл'))}
- else if(d.sky){hi=(hi+1)%hrs.length;manual=hrs[hi];document.getElementById('skyv').textContent=['авто','утро','день','закат','ночь'][hi]}
- else if(d.wx){setWx((wxMode+1)%6)}
- else if(d.cov){ci=(ci+1)%3;cover=covs[ci];document.getElementById('covv').textContent=cn[ci]}
- else if(d.sys){window.Android?Android.openSetting('all'):toast('Системные настройки откроются на ТВ')}
- else if(d.pkg){window.Android&&Android.launch(d.pkg)}
- else if(d.app&&(d.app==='Все приложения'||d.app==='Приложения'))openApps();
- else if(d.app&&window.Android&&{'Звук':'sound','Экран':'display'}[d.app])Android.openSetting({'Звук':'sound','Экран':'display'}[d.app]);
- else if(d.app){if(window.Android){if(!Android.launchByName(d.app))toast('Не найдено: '+d.app)}else toast('Запуск: '+d.app)}}
-function closeOverlays(){document.querySelectorAll('.ovl.on').forEach(o=>o.classList.remove('on'));setF(vis()[0])}
-function back(){const o=document.querySelector('.ovl.on');if(o){o.classList.remove('on');setF(vis()[0])}/* on home screen do nothing - launcher */}
+function ok(){
+  if(!cur) return;
+  // dock tile
+  if(cur.classList.contains('tile')){
+    const idx = parseInt(cur.dataset.index,10);
+    if(!isNaN(idx)) focusIndex=idx;
+    launchCurrent();
+    return;
+  }
+  const d=cur.dataset;
+  if(d.act==='settings'){openSettings();}
+  else if(d.act==='close') closeOverlays();
+  else if(d.tog){cur.classList.toggle('on-t');const on=cur.classList.contains('on-t');if(d.tog==='Живое небо')skyOn=on;if(d.tog==='Реальная погода'){autoW=on;if(on)fetchWx()}toast(d.tog+': '+(on?'вкл':'выкл'))}
+  else if(d.sky){hi=(hi+1)%hrs.length;manual=hrs[hi];document.getElementById('skyv').textContent=['авто','утро','день','закат','ночь'][hi]}
+  else if(d.wx){setWx((wxMode+1)%6)}
+  else if(d.cov){ci=(ci+1)%3;cover=covs[ci];document.getElementById('covv').textContent=cn[ci]}
+  else if(d.sys){window.Android?Android.openSetting('all'):toast('Системные настройки откроются на ТВ')}
+  else if(d.pkg){ if(window.Android && d.pkg) Android.launch(d.pkg); }
+  else if(d.app && d.app==='__all__'){ openApps(); }
+}
+
+function closeOverlays(){document.querySelectorAll('.ovl.on').forEach(o=>o.classList.remove('on')); renderDock(false); }
+function back(){const o=document.querySelector('.ovl.on'); if(o){ closeOverlays(); } /* on home: do nothing */ }
 window.tvBack=back;
 window.tvHome=closeOverlays;
-window.tvMenu=function(){document.getElementById('set').classList.add('on');setF(vis()[0])};
-function openApps(){let list=[];try{if(window.Android)list=JSON.parse(Android.getApps())}catch(e){}
- if(!list.length)list=['YouTube','Netflix','Twitch','Spotify','Файлы','Камера','Браузер','Игры'].map(n=>({l:n,p:'',i:''}));
- const g=document.getElementById('grid');g.innerHTML='';
- list.forEach(a=>{const d=document.createElement('div');d.className='app glass f';d.dataset.pkg=a.p;d.dataset.app=a.l;d.innerHTML=(a.i?'<img src="data:image/png;base64,'+a.i+'">':'<span class=em>▣</span>')+'<span></span>';d.lastChild.textContent=a.l;
-  d.addEventListener('mouseenter',()=>setF(d));d.addEventListener('click',()=>{setF(d);ok()});g.appendChild(d)});
- document.getElementById('apps').classList.add('on');setF(vis()[0])}
-function closeSet(){document.getElementById('set').classList.remove('on');setF(vis()[0])}
-function lay(id){document.querySelectorAll('.layout').forEach(l=>l.classList.toggle('on',l.id===id));document.getElementById('set').classList.remove('on');setTimeout(()=>setF(vis()[0]),50)}
-function ensureFocus(){const list=vis();if(!cur||!list.includes(cur)){setF(list[0])}}
-addEventListener('keydown',e=>{const k=e.key,code=e.keyCode;if(!ac&&window.AudioContext)ac=new AudioContext();
- if(k==='ArrowRight'||code===22)move(1,0);
- else if(k==='ArrowLeft'||code===21)move(-1,0);
- else if(k==='ArrowDown'||code===20)move(0,1);
- else if(k==='ArrowUp'||code===19)move(0,-1);
- else if(k==='Enter'||k===' '||k==='Accept'||code===23||code===66)ok();
- else if(k==='Escape'||k==='Backspace'||k==='BrowserBack'||code===4){back()}
- else if(k==='ContextMenu'||code===82||k==='SoftLeft'||k==='F1'){window.tvMenu()}
- else if(k==='w'||k==='W'){setWx((wxMode+1)%6)}
- else if(k==='t'||k==='T'){lapse=lapse===null?hour():null;toast(lapse===null?'Таймлапс выкл':'Таймлапс: сутки за минуту')}
- else if(k==='1')lay('A');else if(k==='2')lay('B');else if(k==='3')lay('C');else return;e.preventDefault()});
+window.tvMenu=function(){openSettings()};
+
+function openSettings(){closeOverlays(); document.getElementById('set').classList.add('on'); setF(document.querySelector('#set .f')); }
+function openApps(){
+  let list=getAppsFromAndroid();
+  if(!list.length) list=FALLBACK.slice();
+  const g=document.getElementById('grid'); g.innerHTML='';
+  list.forEach(a=>{
+    const d=document.createElement('div'); d.className='app glass f'; d.dataset.pkg=a.pkg; d.dataset.app=a.name;
+    const iconWrap=document.createElement('div'); iconWrap.className='aicon';
+    if(a.icon){ const img=document.createElement('img'); img.src='data:image/png;base64,'+a.icon; iconWrap.appendChild(img); }
+    else { iconWrap.innerHTML=iconFor(a.name,a.pkg); }
+    const name=document.createElement('span'); name.textContent=a.name;
+    d.appendChild(iconWrap); d.appendChild(name);
+    d.addEventListener('mouseenter',()=>setF(d));
+    d.addEventListener('click',()=>{setF(d); if(window.Android && a.pkg) Android.launch(a.pkg); else toast('Запуск: '+a.name);});
+    g.appendChild(d);
+  });
+  closeOverlays(); document.getElementById('apps').classList.add('on'); setF(g.querySelector('.app'));
+}
+/* ---------- input ---------- */
+addEventListener('keydown',e=>{const k=e.key,code=e.keyCode;if(!ac&&window.AudioContext)try{ac=new AudioContext()}catch(_){ }
+ const ov=document.querySelector('.ovl.on');
+ if(k==='ArrowRight'||code===22){ e.preventDefault(); move(1,0); return; }
+ if(k==='ArrowLeft'||code===21){ e.preventDefault(); move(-1,0); return; }
+ if(k==='ArrowDown'||code===20){ e.preventDefault(); if(ov) move(0,1); return; }
+ if(k==='ArrowUp'||code===19){ e.preventDefault(); if(ov) move(0,-1); return; }
+ if(k==='Enter'||k===' '||k==='Accept'||code===23||code===66){ e.preventDefault(); ok(); return; }
+ if(k==='Escape'||k==='Backspace'||k==='BrowserBack'||code===4){ e.preventDefault(); back(); return; }
+ if(k==='ContextMenu'||code===82||k==='SoftLeft'||k==='F1'||k==='m'||k==='M'){ e.preventDefault(); openSettings(); return; }
+ if(k==='w'||k==='W'){ setWx((wxMode+1)%6); return; }
+ if(k==='t'||k==='T'){ lapse=lapse===null?hour():null; toast(lapse===null?'Таймлапс выкл':'Таймлапс: сутки за минуту'); return; }
+});
+
+document.addEventListener('click',(e)=>{
+  // let tile/app handlers do their thing; ensure audio context
+  if(!ac&&window.AudioContext)try{ac=new AudioContext()}catch(_){ }
+});
+
 setInterval(ensureFocus,800);
-document.querySelectorAll('.f').forEach(e=>{e.addEventListener('mouseenter',()=>setF(e));e.addEventListener('click',()=>{setF(e);ok()})});
-setF(vis()[0]);
+buildDock();
+setF(document.querySelector('#dock .tile.focus'));
 </script></body></html>
