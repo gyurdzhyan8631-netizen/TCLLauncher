@@ -13,7 +13,8 @@ canvas#bolt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .top-r{position:absolute;right:72px;top:52px;display:flex;gap:26px;align-items:center;font-size:30px;z-index:20;text-shadow:0 4px 16px rgba(0,0,0,.5)}
 #home{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 80px 120px;z-index:10}
 #dockWrap{width:100%;display:flex;justify-content:center;align-items:flex-end}
-#dock{display:flex;align-items:flex-end;justify-content:center;gap:26px;padding:28px 40px;border-radius:46px;max-width:1760px;min-height:210px;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#dock{display:flex;align-items:flex-end;justify-content:center;gap:26px;padding:28px 40px;border-radius:46px;max-width:1760px;min-height:210px;transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow:visible}
+#home,#dockWrap,#dock{pointer-events:auto}
 .tile{width:150px;min-width:150px;height:170px;border-radius:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px 10px;cursor:pointer;position:relative;
   transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,background .28s,border-color .28s,filter .28s;outline:none;
   background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1.5px solid rgba(255,255,255,.20);box-shadow:0 10px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.25)}
@@ -278,21 +279,20 @@ function iconFor(name,pkg){
   if(s.includes('vk')||s.includes('вконт')) return ICONS.vk;
   if(s.includes('yandex')||s.includes('яндекс')||s.includes('kinopoisk')||s.includes('кинопо')) return ICONS.yandex;
   if(s.includes('setting')||s.includes('настрой')) return ICONS.settings;
-  if(s.includes('file')||s.includes('файл')||s.includes('x-plore')||s.includes('manager')) return ICONS.files;
-  if(s.includes('chrome')||s.includes('browser')||s.includes('брауз')||s.includes('internet')||s.includes('web')) return ICONS.browser;
-  if(s.includes('music')||s.includes('музык')||s.includes('deezer')||s.includes('yandex.music')) return ICONS.music;
+  if(s.includes('file')||s.includes('файл')||s.includes('x-plore')||s.includes('manager')||s.includes('explorer')) return ICONS.files;
+  if(s.includes('chrome')||s.includes('брауз')||s.includes('internet')||s.includes('web')||s.includes('browser')) return ICONS.browser;
+  if(s.includes('music')||s.includes('музык')||s.includes('deezer')||s.includes('audio')) return ICONS.music;
   if(s.includes('hdmi')||s.includes('input')||s.includes('source')) return ICONS.hdmi;
-  if(s.includes('play store')||s.includes('playstore')||s.includes('vending')) return ICONS.playstore;
- if(s.includes('kodi')||s.includes('xbmc')) return <svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#17B2E7\"/><path d=\"M32 14l6 6-6 6-6-6zm12 12l6 6-6 6-6-6zM20 26l6 6-6 6-6-6zm12 12l6 6-6 6-6-6z\" fill=\"#fff\"/></svg>;
- if(s.includes('vlc')) return <svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#FF8800\"/><path d=\"M26 14h12l10 30H16z\" fill=\"#fff\"/><path d=\"M22 32h20l4 12H18z\" fill=\"#FFCC80\"/><rect x=\"16\" y=\"44\" width=\"32\" height=\"6\" rx=\"3\" fill=\"#fff\"/></svg>;
- if(s.includes('chrome')) return <svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"32\" cy=\"32\" r=\"28\" fill=\"#4CAF50\"/><circle cx=\"32\" cy=\"32\" r=\"12\" fill=\"#fff\"/><circle cx=\"32\" cy=\"32\" r=\"9\" fill=\"#2196F3\"/><path d=\"M32 20h24A28 28 0 0 0 12 18z\" fill=\"#EA4335\"/><path d=\"M12 18a28 28 0 0 0 14 38l10-16z\" fill=\"#34A853\"/><path d=\"M26 40a28 28 0 0 0 30 2L42 20z\" fill=\"#FBBC05\"/></svg>;
- if(s.includes('telegram')) return <svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"32\" cy=\"32\" r=\"28\" fill=\"#29B6F6\"/><path d=\"M44 20L16 31l9 3 3 9 5-6 8 6z\" fill=\"#fff\"/></svg>;
- if(s.includes('ivi')) return <svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#F30745\"/><circle cx=\"24\" cy=\"32\" r=\"5\" fill=\"#fff\"/><circle cx=\"40\" cy=\"32\" r=\"5\" fill=\"#fff\"/></svg>;
- if(s.includes('okko')) return <svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#1A0F3A\"/><text x=\"32\" y=\"38\" font-size=\"18\" font-family="Arial Black,Arial,sans-serif" fill="#B388FF" text-anchor="middle">okko</text></svg>;
- if(s.includes('megogo')) return <svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#22C3B1\"/><text x=\"32\" y=\"37" font-size="11" font-family="Arial Black,Arial,sans-serif" fill="#fff" text-anchor="middle">MEGOGO</text></svg>;
- if(s.includes('media station')||s.includes('mediastation')||s.includes('xmediaget')||s.includes('media')) return <svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"14\" fill=\"#5C6BC0\"/><polygon points=\"26,22 44,32 26,42\" fill=\"#fff\"/><rect x=\"18\" y="20" width="4" height="24" rx="2" fill="#fff" opacity=".8"/></svg>;
- if(s.includes('launcher')||s.includes('home')) return ICONS.apps;
-  if(s.includes('apps')||s.includes('прилож')) return ICONS.apps;
+  if(s.includes('play store')||s.includes('playstore')||s.includes('vending')||s.includes('market')) return ICONS.playstore;
+  if(s.includes('kodi')||s.includes('xbmc')) return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#17B2E7"/><path d="M32 14l6 6-6 6-6-6zm12 12l6 6-6 6-6-6zM20 26l6 6-6 6-6-6zm12 12l6 6-6 6-6-6z" fill="#fff"/></svg>';
+  if(s.includes('vlc')) return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#FF8800"/><path d="M26 14h12l10 30H16z" fill="#fff"/><path d="M22 32h20l4 12H18z" fill="#FFCC80"/><rect x="16" y="44" width="32" height="6" rx="3" fill="#fff"/></svg>';
+  if(s.includes('telegram')) return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="28" fill="#29B6F6"/><path d="M44 20L16 31l9 3 3 9 5-6 8 6z" fill="#fff"/></svg>';
+  if(s.includes('ivi')) return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#F30745"/><circle cx="24" cy="32" r="5" fill="#fff"/><circle cx="40" cy="32" r="5" fill="#fff"/></svg>';
+  if(s.includes('okko')) return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#1A0F3A"/><text x="32" y="38" font-size="18" font-family="Arial Black,Arial,sans-serif" fill="#B388FF" text-anchor="middle">okko</text></svg>';
+  if(s.includes('megogo')) return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#22C3B1"/><text x="32" y="37" font-size="11" font-family="Arial Black,Arial,sans-serif" fill="#fff" text-anchor="middle">MEGOGO</text></svg>';
+  if(s.includes('media station')||s.includes('mediastation')||s.includes('xmediaget')||s.includes('media')||s.includes('player')||s.includes('видео')) return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#5C6BC0"/><polygon points="26,22 44,32 26,42" fill="#fff"/><rect x="18" y="20" width="4" height="24" rx="2" fill="#fff" opacity=".8"/></svg>';
+  if(s.includes('launcher')||s.includes('home')||s.includes('apps')||s.includes('прилож')) return ICONS.apps;
+  if(s.includes('game')||s.includes('игр')) return '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#7E57C2"/><path d="M18 28h28a6 6 0 0 1 6 8l-2 8a4 4 0 0 1-6 2l-4-4H24l-4 4a4 4 0 0 1-6-2l-2-8a6 6 0 0 1 6-8z" fill="#fff"/><path d="M24 32v8M20 36h8" stroke="#7E57C2" stroke-width="2.5" stroke-linecap="round"/><circle cx="40" cy="34" r="2" fill="#7E57C2"/><circle cx="44" cy="38" r="2" fill="#7E57C2"/></svg>';
   return ICONS.default;
 }
 /* ---------- dock / carousel ---------- */
@@ -322,11 +322,11 @@ const FALLBACK=[
   {name:'Настройки',pkg:'settings'}
 ];
 function buildDock(){
-  appsList=getAppsFromAndroid();
+  try{ appsList=getAppsFromAndroid(); }catch(e){ appsList=[]; }
   if(!appsList.length) appsList=FALLBACK.slice();
   // add virtual "All apps" and "Settings" if missing
-  const hasAll = appsList.some(a=>/apps|прилож/i.test(a.name));
-  const hasSet = appsList.some(a=>/settings|настрой/i.test(a.name)||a.pkg==='settings');
+  const hasAll = appsList.some(a=>/apps|прилож/i.test((a.name||'')));
+  const hasSet = appsList.some(a=>/settings|настрой/i.test((a.name||''))||a.pkg==='settings'||a.pkg==='__settings__');
   if(!hasAll) appsList.push({name:'Все приложения',pkg:'__all__',icon:''});
   if(!hasSet) appsList.push({name:'Настройки',pkg:'__settings__',icon:''});
   focusIndex=0;
